@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчет стоимости услуг | Detailing Studio</title>
+    <style>
+        :root {
+            --bg: #111214;
+            --card: #1a1c20;
+            --border: #2c3036;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px 16px 60px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        .section-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .car-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .car-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 14px 8px;
+            cursor: pointer;
+            text-align: center;
+            border-radius: 4px;
+            transition: all 0.15s ease;
+        }
+        .car-btn.active {
+            border-color: var(--accent);
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .car-name {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .car-mult {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .service-item.selected {
+            border-color: var(--accent);
+        }
+        .service-info {
+            padding-right: 12px;
+        }
+        .service-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .service-time {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .service-price {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+        .summary-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 18px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+        .summary-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+        .total-price {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        input {
+            width: 100%;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 14px;
+            border-radius: 4px;
+            font-size: 15px;
+            outline: none;
+        }
+        input:focus {
+            border-color: var(--accent);
+        }
+        .submit-btn {
+            width: 100%;
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            padding: 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .submit-btn:hover {
+            background: var(--accent-hover);
+        }
+        .status-msg {
+            margin-top: 12px;
+            font-size: 14px;
+            text-align: center;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Расчет стоимости работ</h1>
+        <div class="subtitle">Выберите класс автомобиля и нужные услуги</div>
+    </header>
+
+    <div class="section-title">1. Класс автомобиля</div>
+    <div class="car-grid" id="carGrid">
+        <div class="car-btn active" data-mult="1.0" data-name="Седан">
+            <span class="car-name">Седан</span>
+            <span class="car-mult">Базовый тариф</span>
+        </div>
+        <div class="car-btn" data-mult="1.2" data-name="Кроссовер">
+            <span class="car-name">Кроссовер</span>
+            <span class="car-mult">+20% к базе</span>
+        </div>
+        <div class="car-btn" data-mult="1.4" data-name="Внедорожник">
+            <span class="car-name">Внедорожник</span>
+            <span class="car-mult">+40% к базе</span>
+        </div>
+    </div>
+
+    <div class="section-title">2. Услуги студии</div>
+    <div class="service-list" id="serviceList">
+        <div class="service-item" data-price="180" data-hours="4">
+            <div class="service-info">
+                <div class="service-title">Комплексная химчистка салона</div>
+                <div class="service-time">Время работы: ~4 часа</div>
+            </div>
+            <div class="service-price">180 BYN</div>
+        </div>
+        <div class="service-item" data-price="320" data-hours="6">
+            <div class="service-info">
+                <div class="service-title">Восстановительная полировка кузова</div>
+                <div class="service-time">Время работы: ~6 часов</div>
+            </div>
+            <div class="service-price">320 BYN</div>
+        </div>
+        <div class="service-item" data-price="250" data-hours="3">
+            <div class="service-info">
+                <div class="service-title">Защитное керамическое покрытие</div>
+                <div class="service-time">Время работы: ~3 часа</div>
+            </div>
+            <div class="service-price">250 BYN</div>
+        </div>
+        <div class="service-item" data-price="65" data-hours="1.5">
+            <div class="service-info">
+                <div class="service-title">Детейлинг-мойка двигателя + антидождь</div>
+                <div class="service-time">Время работы: ~1.5 часа</div>
+            </div>
+            <div class="service-price">65 BYN</div>
+        </div>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-row">
+            <span style="color: var(--muted); font-size: 14px;">Примерное время:</span>
+            <span id="totalTime" style="font-weight: 600;">0 ч.</span>
+        </div>
+        <div class="summary-row">
+            <span style="font-weight: 600;">Итоговая стоимость:</span>
+            <span class="total-price" id="totalPrice">0 BYN</span>
+        </div>
+    </div>
+
+    <div class="section-title">3. Оформление записи</div>
+    <form id="orderForm">
+        <div class="form-group">
+            <input type="text" id="clientName" placeholder="Ваше имя и марка авто" required>
+        </div>
+        <div class="form-group">
+            <input type="tel" id="clientPhone" placeholder="Телефон или @username в Telegram" required>
+        </div>
+        <button type="submit" class="submit-btn">Отправить заявку на запись</button>
+        <div class="status-msg" id="statusMsg"></div>
+    </form>
+</div>
+
+<script>
+    const BOT_TOKEN = 'ВСТАВЬ_ТОКЕН_БОТА';
+    const CHAT_ID = 'ВСТАВЬ_СВОЙ_CHAT_ID';
+    const CURRENCY = 'BYN';
+
+    let currentMult = 1.0;
+    let currentCar = 'Седан';
+
+    const carBtns = document.querySelectorAll('.car-btn');
+    const serviceItems = document.querySelectorAll('.service-item');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const totalTimeEl = document.getElementById('totalTime');
+
+    function updatePrices() {
+        let total = 0;
+        let hours = 0;
+
+        serviceItems.forEach(item => {
+            const basePrice = parseFloat(item.dataset.price);
+            const adjustedPrice = Math.round(basePrice * currentMult);
+            item.querySelector('.service-price').textContent = adjustedPrice + ' ' + CURRENCY;
+
+            if (item.classList.contains('selected')) {
+                total += adjustedPrice;
+                hours += parseFloat(item.dataset.hours);
+            }
+        });
+
+        totalPriceEl.textContent = total + ' ' + CURRENCY;
+        totalTimeEl.textContent = hours + ' ч.';
+    }
+
+    carBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            carBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentMult = parseFloat(btn.dataset.mult);
+            currentCar = btn.dataset.name;
+            updatePrices();
+        });
+    });
+
+    serviceItems.forEach(item => {
+        item.addEventListener('click', () => {
+            item.classList.toggle('selected');
+            updatePrices();
+        });
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById('statusMsg');
+        const selectedServices = [];
+
+        serviceItems.forEach(item => {
+            if (item.classList.contains('selected')) {
+                selectedServices.push(item.querySelector('.service-title').textContent);
+            }
+        });
+
+        if (selectedServices.length === 0) {
+            statusEl.textContent = 'Выберите хотя бы одну услугу для расчета.';
+            return;
+        }
+
+        const name = document.getElementById('clientName').value;
+        const phone = document.getElementById('clientPhone').value;
+        const total = totalPriceEl.textContent;
+
+        const text = `Новая заявка с сайта:\nАвто: ${currentCar}\nУслуги: ${selectedServices.join(', ')}\nСумма: ${total}\nКлиент: ${name}\nКонтакт: ${phone}`;
+
+        statusEl.textContent = 'Отправка...';
+
+        try {
+            if (BOT_TOKEN === 'ВСТАВЬ_ТОКЕН_БОТА') {
+                setTimeout(() => {
+                    statusEl.textContent = 'Демо-режим: заявка сформирована (подключите токен бота для реальной отправки).';
+                    e.target.reset();
+                }, 400);
+                return;
+            }
+
+            const res = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: CHAT_ID, text: text })
+            });
+
+            if (res.ok) {
+                statusEl.textContent = 'Заявка отправлена. Менеджер свяжется с вами в ближайшее время.';
+                e.target.reset();
+            } else {
+                statusEl.textContent = 'Ошибка отправки. Проверьте настройки бота.';
+            }
+        } catch (err) {
+            statusEl.textContent = 'Ошибка сети при отправке.';
+        }
+    });
+</script>
+</body>
+</html>
